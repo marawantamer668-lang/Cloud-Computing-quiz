@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Computing Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #111827;
+    --card2: #1a2235;
+    --blue: #3b82f6;
+    --cyan: #06b6d4;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #1e2d45;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-image: radial-gradient(ellipse at 20% 50%, #0d2137 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 20%, #0a1f3a 0%, transparent 50%);
+  }
+
+  .container {
+    width: 100%;
+    max-width: 700px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+    animation: fadeDown 0.6s ease;
+  }
+
+  .header .icon {
+    font-size: 52px;
+    margin-bottom: 12px;
+    display: block;
+    filter: drop-shadow(0 0 20px rgba(59,130,246,0.5));
+  }
+
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* Progress */
+  .progress-bar-wrap {
+    background: var(--border);
+    border-radius: 999px;
+    height: 6px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  /* Question Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    animation: fadeUp 0.4s ease;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .question-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .question-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.6;
+    margin-bottom: 28px;
+    color: #f1f5f9;
+  }
+
+  /* Answers */
+  .answers {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .answer-btn {
+    background: var(--card2);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .answer-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    opacity: 0;
+    transition: opacity 0.25s;
+    z-index: 0;
+  }
+
+  .answer-btn:hover:not(:disabled)::before { opacity: 0.08; }
+  .answer-btn:hover:not(:disabled) {
+    border-color: var(--blue);
+    transform: translateX(3px);
+  }
+
+  .answer-btn .letter {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.25s;
+    position: relative;
+    z-index: 1;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .answer-btn span:last-child {
+    position: relative;
+    z-index: 1;
+  }
+
+  .answer-btn.correct {
+    border-color: var(--green);
+    background: rgba(16,185,129,0.1);
+  }
+  .answer-btn.correct .letter {
+    background: var(--green);
+    color: white;
+  }
+
+  .answer-btn.wrong {
+    border-color: var(--red);
+    background: rgba(239,68,68,0.1);
+  }
+  .answer-btn.wrong .letter {
+    background: var(--red);
+    color: white;
+  }
+
+  .answer-btn:disabled { cursor: default; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    display: none;
+    animation: pop 0.3s ease;
+    line-height: 1.6;
+  }
+  .feedback.show { display: flex; align-items: flex-start; gap: 10px; }
+  .feedback.correct { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: #6ee7b7; }
+  .feedback.wrong { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+
+  /* Next button */
+  .next-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    border: none;
+    border-radius: 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    display: none;
+    transition: all 0.25s;
+    box-shadow: 0 4px 20px rgba(59,130,246,0.3);
+    letter-spacing: 0.5px;
+  }
+  .next-btn.show { display: block; }
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(59,130,246,0.4); }
+
+  /* Score Screen */
+  .score-screen {
+    text-align: center;
+    padding: 48px 32px;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .score-emoji {
+    font-size: 72px;
+    margin-bottom: 16px;
+    display: block;
+    animation: bounce 0.6s ease 0.2s both;
+  }
+
+  .score-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .score-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 1;
+    margin: 20px 0;
+  }
+
+  .score-num span { color: var(--muted); font-size: 32px; }
+
+  .score-msg {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 32px;
+    line-height: 1.7;
+  }
+
+  .restart-btn {
+    padding: 16px 40px;
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    border: none;
+    border-radius: 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 4px 20px rgba(59,130,246,0.3);
+    letter-spacing: 0.5px;
+  }
+  .restart-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(59,130,246,0.45); }
+
+  .stars {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 16px 0;
+    font-size: 28px;
+  }
+
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes pop { from { opacity:0; transform:scale(0.9); } to { opacity:1; transform:scale(1); } }
+  @keyframes bounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-20px); } }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <span class="icon">☁️</span>
+    <h1>Cloud Computing Quiz</h1>
+    <p>Choose the correct answer from 3 options</p>
+  </div>
+
+  <div id="quiz-area">
+    <div class="progress-label">
+      <span id="q-label">Question 1 of 10</span>
+      <span id="score-label">Score: 0</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar" style="width:10%"></div>
+    </div>
+
+    <div class="card" id="question-card">
+      <div class="question-num" id="q-num">Question 1</div>
+      <div class="question-text" id="q-text"></div>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question →</button>
+    </div>
+  </div>
+
+  <div class="card score-screen" id="score-screen" style="display:none">
+    <span class="score-emoji" id="score-emoji">🎉</span>
+    <div class="score-title">Quiz Complete!</div>
+    <div class="stars" id="stars"></div>
+    <div class="score-num" id="score-display">0<span>/10</span></div>
+    <div class="score-msg" id="score-msg"></div>
+    <button class="restart-btn" onclick="restart()">🔄 Try Again</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "What is the definition of Cloud Computing?",
+    answers: [
+      "Storing data on an external hard drive connected to the internet",
+      "Delivering computing services like storage and processing over the internet on demand",
+      "A local network inside a building for file sharing"
+    ],
+    correct: 1,
+    explanation: "Cloud Computing is the delivery of computing resources (servers, storage, databases, software) over the internet on demand."
+  },
+  {
+    q: "What is the difference between IaaS, PaaS, and SaaS?",
+    answers: [
+      "IaaS = Infrastructure, PaaS = Development Platform, SaaS = Software as a Service",
+      "They are all the same thing but with different names",
+      "IaaS is for individuals, PaaS for companies, SaaS for governments"
+    ],
+    correct: 0,
+    explanation: "IaaS provides infrastructure (VMs, Storage), PaaS provides a development environment, and SaaS provides ready-to-use software."
+  },
+  {
+    q: "Which of the following is NOT one of the biggest Cloud providers?",
+    answers: [
+      "Amazon Web Services (AWS)",
+      "Microsoft Azure",
+      "Oracle Database"
+    ],
+    correct: 2,
+    explanation: "Oracle Database is a database product, not a major Cloud provider. The biggest are AWS, Azure, and Google Cloud."
+  },
+  {
+    q: "What is a Public Cloud?",
+    answers: [
+      "A private cloud owned by a single company and not available to others",
+      "Infrastructure shared by many companies and individuals over the internet",
+      "A direct connection between two servers without the internet"
+    ],
+    correct: 1,
+    explanation: "A Public Cloud is resources available to the general public over the internet, shared by multiple organizations like AWS and Azure."
+  },
+  {
+    q: "What does Scalability mean in Cloud Computing?",
+    answers: [
+      "The ability to encrypt data securely",
+      "The ability to increase or decrease resources based on demand",
+      "Transferring data from one place to another quickly"
+    ],
+    correct: 1,
+    explanation: "Scalability is the system's ability to scale up or down resources (CPU, RAM, Storage) based on the workload."
+  },
+  {
+    q: "What is a Hybrid Cloud?",
+    answers: [
+      "A combination of Public Cloud and Private Cloud together",
+      "A cloud that works without the internet",
+      "A type of distributed database"
+    ],
+    correct: 0,
+    explanation: "A Hybrid Cloud combines Private Cloud for sensitive data and Public Cloud for variable workloads."
+  },
+  {
+    q: "What is an SLA in Cloud Computing?",
+    answers: [
+      "A programming language used in the cloud",
+      "A protocol for encrypting data during transfer",
+      "A contract between the service provider and the client defining the guaranteed service level"
+    ],
+    correct: 2,
+    explanation: "A Service Level Agreement (SLA) is a formal agreement that defines the guaranteed uptime percentage and performance."
+  },
+  {
+    q: "What does Pay-as-you-go mean in Cloud Computing?",
+    answers: [
+      "Paying a full year upfront in advance",
+      "Paying only for the resources you actually use",
+      "A fixed monthly subscription regardless of usage"
+    ],
+    correct: 1,
+    explanation: "Pay-as-you-go means you only pay for what you consume, similar to a utility bill."
+  },
+  {
+    q: "What is a Load Balancer in a Cloud environment?",
+    answers: [
+      "A device that physically weighs hardware in the Data Center",
+      "A tool that distributes incoming requests across multiple servers",
+      "A program that compresses files before uploading to the cloud"
+    ],
+    correct: 1,
+    explanation: "A Load Balancer distributes incoming traffic across multiple servers to ensure high performance and prevent any single server from overloading."
+  },
+  {
+    q: "What is Disaster Recovery in Cloud Computing?",
+    answers: [
+      "Using the cloud to repair broken hardware",
+      "A plan and strategy to restore systems and data after a disaster or failure",
+      "A system to protect the cloud from cyberattacks"
+    ],
+    correct: 1,
+    explanation: "Disaster Recovery is a business continuity plan that ensures systems and data can be restored after any incident or failure."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+const letters = ['A', 'B', 'C'];
+
+function loadQuestion() {
+  answered = false;
+  const q = questions[current];
+
+  document.getElementById('q-num').textContent = `Question ${current + 1}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-label').textContent = `Question ${current + 1} of 10`;
+  document.getElementById('score-label').textContent = `Score: ${score}`;
+  document.getElementById('progress-bar').style.width = `${((current + 1) / 10) * 100}%`;
+
+  const answersEl = document.getElementById('answers');
+  answersEl.innerHTML = '';
+
+  q.answers.forEach((ans, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.innerHTML = `<span class="letter">${letters[i]}</span><span>${ans}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    answersEl.appendChild(btn);
+  });
+
+  const feedback = document.getElementById('feedback');
+  feedback.className = 'feedback';
+  feedback.textContent = '';
+
+  document.getElementById('next-btn').className = 'next-btn';
+
+  const card = document.getElementById('question-card');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'fadeUp 0.35s ease';
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[current];
+  const btns = document.querySelectorAll('.answer-btn');
+
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.correct) btn.classList.add('correct');
+    else if (i === idx && idx !== q.correct) btn.classList.add('wrong');
+  });
+
+  const feedback = document.getElementById('feedback');
+
+  if (idx === q.correct) {
+    score++;
+    feedback.className = 'feedback correct show';
+    feedback.innerHTML = `✅ Correct! ${q.explanation}`;
+  } else {
+    feedback.className = 'feedback wrong show';
+    feedback.innerHTML = `❌ Wrong! ${q.explanation}`;
+  }
+
+  document.getElementById('score-label').textContent = `Score: ${score}`;
+  document.getElementById('next-btn').className = 'next-btn show';
+
+  if (current === 9) {
+    document.getElementById('next-btn').textContent = '🏁 See Results';
+  }
+}
+
+function nextQuestion() {
+  current++;
+  if (current < 10) {
+    loadQuestion();
+  } else {
+    showScore();
+  }
+}
+
+function showScore() {
+  document.getElementById('quiz-area').style.display = 'none';
+  const scoreScreen = document.getElementById('score-screen');
+  scoreScreen.style.display = 'block';
+
+  document.getElementById('score-display').innerHTML = `${score}<span>/10</span>`;
+
+  let stars = '';
+  const starCount = score >= 9 ? 3 : score >= 6 ? 2 : score >= 3 ? 1 : 0;
+  for (let i = 0; i < 3; i++) {
+    stars += i < starCount ? '⭐' : '☆';
+  }
+  document.getElementById('stars').textContent = stars;
+
+  let emoji, msg;
+  if (score === 10) {
+    emoji = '🏆'; msg = 'Perfect score! You are a true Cloud Computing expert!';
+  } else if (score >= 8) {
+    emoji = '🎉'; msg = 'Excellent performance! You have a very strong grasp of Cloud Computing.';
+  } else if (score >= 6) {
+    emoji = '😊'; msg = 'Good job! There are a few areas worth reviewing.';
+  } else if (score >= 4) {
+    emoji = '📚'; msg = 'You need to review the basics a bit more.';
+  } else {
+    emoji = '💪'; msg = "Don't give up! Retake the quiz and study Cloud Computing more.";
+  }
+
+  document.getElementById('score-emoji').textContent = emoji;
+  document.getElementById('score-msg').textContent = msg;
+}
+
+function restart() {
+  current = 0;
+  score = 0;
+  document.getElementById('score-screen').style.display = 'none';
+  document.getElementById('quiz-area').style.display = 'block';
+  loadQuestion();
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
